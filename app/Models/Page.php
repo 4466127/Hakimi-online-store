@@ -22,7 +22,10 @@ class Page extends Model
 
     public const FOOTER_CACHE_KEY = 'pages.footer';
 
-    protected $fillable = ['slug', 'title', 'body', 'is_active', 'show_in_footer', 'position', 'meta_title', 'meta_description'];
+    /** ستون‌های پاورقی (۷ قوس ۱۴۰۵): با بازارک، خدمات مشتریان، راهنمای خرید */
+    public const FOOTER_GROUPS = ['about', 'service', 'guide'];
+
+    protected $fillable = ['slug', 'title', 'body', 'is_active', 'show_in_footer', 'footer_group', 'position', 'meta_title', 'meta_description'];
 
     /** متن بلند صفحه در تاریخچه نوشته نمی‌شود (فقط اینکه عوض شد). */
     protected array $activityHidden = ['body'];

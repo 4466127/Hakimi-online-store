@@ -14,23 +14,24 @@ use Illuminate\Database\Seeder;
 class PageSeeder extends Seeder
 {
     private const PAGES = [
-        ['about', 'درباره‌ی ما'],
-        ['contact', 'تماس با ما'],
-        ['terms', 'شرایط و قوانین خرید'],
-        ['returns', 'برگشت جنس و ضمانت'],
-        ['privacy', 'حریم خصوصی'],
+        ['about', 'درباره‌ی ما', 'about'],
+        ['contact', 'تماس با ما', 'about'],
+        ['terms', 'شرایط و قوانین خرید', 'service'],
+        ['returns', 'برگشت جنس و ضمانت', 'service'],
+        ['privacy', 'حریم خصوصی', 'service'],
     ];
 
     public function run(): void
     {
         // بی رویداد: داده‌ی اولیه در تاریخچه‌ی فعالیت نوشته نشود
         Page::withoutEvents(function (): void {
-            foreach (self::PAGES as $index => [$slug, $title]) {
+            foreach (self::PAGES as $index => [$slug, $title, $group]) {
                 Page::query()->firstOrCreate(['slug' => $slug], [
                     'title' => ['fa' => $title],
                     'body' => ['fa' => ''],
                     'is_active' => true,
                     'show_in_footer' => true,
+                    'footer_group' => $group,
                     'position' => ($index + 1) * 10,
                 ]);
             }

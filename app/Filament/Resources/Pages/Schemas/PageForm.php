@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Pages\Schemas;
 
+use App\Models\Page;
 use App\Support\Persian;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -50,7 +52,7 @@ class PageForm
                     ]),
 
                 Section::make(__('admin.pages.section_display'))
-                    ->columns(3)
+                    ->columns(2)
                     ->schema([
                         Toggle::make('is_active')
                             ->label(__('admin.pages.is_active'))
@@ -60,6 +62,13 @@ class PageForm
                             ->label(__('admin.pages.show_in_footer'))
                             ->helperText(__('admin.pages.show_in_footer_help'))
                             ->default(true),
+                        Select::make('footer_group')
+                            ->label(__('admin.pages.footer_group'))
+                            ->helperText(__('admin.pages.footer_group_help'))
+                            ->options(collect(Page::FOOTER_GROUPS)->mapWithKeys(fn (string $g) => [$g => __('store.footer.groups.'.$g)])->all())
+                            ->default('service')
+                            ->required()
+                            ->native(false),
                         TextInput::make('position')
                             ->label(__('admin.pages.position'))
                             ->helperText(__('admin.pages.position_help'))

@@ -40,7 +40,8 @@ class SeederTest extends TestCase
         $this->assertSame('۲٬۵۰۰ افغانی', Money::format(2500));
 
         $this->assertEqualsCanonicalizing(
-            ['about', 'contact', 'terms', 'returns', 'privacy'],
+            // سه پیش‌نویس «راهنمای خرید» را migration `2026_11_28_000100` (خاموش) می‌سازد
+            ['about', 'contact', 'terms', 'returns', 'privacy', 'how-to-order', 'delivery', 'payment-methods'],
             Page::query()->pluck('slug')->all(),
         );
 
@@ -66,7 +67,7 @@ class SeederTest extends TestCase
         $this->assertSame(34, Province::query()->count());
         $this->assertTrue(Province::query()->where('code', 'HER')->firstOrFail()->delivery_enabled);
         $this->assertSame('<p>متن مدیر</p>', Page::query()->where('slug', 'about')->firstOrFail()->tr('body'));
-        $this->assertSame(5, Page::query()->count());
+        $this->assertSame(8, Page::query()->count());
         $this->assertSame(1, User::query()->count());
         $this->assertSame($ownerPassword, User::query()->sole()->password);
     }

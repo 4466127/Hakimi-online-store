@@ -106,6 +106,13 @@ return [
         'store.address' => null,
         'store.logo' => null,
         'store.is_open' => false,
+        // ساعت پاسخگویی (پاورقی؛ ۷ قوس ۱۴۰۵) و صفحه‌های شبکه‌های اجتماعی (خالی = دیده نمی‌شود)
+        'store.support_hours' => null,
+        'social.instagram' => null,
+        'social.facebook' => null,
+        'social.telegram' => null,
+        'social.tiktok' => null,
+        'social.youtube' => null,
 
         // تحویل حضوری از دفتر مرکزی (آدرس همان «آدرس» فروشگاه)، بی کرایه
         'delivery.pickup_enabled' => true,

@@ -5,11 +5,15 @@
  */
 import Alpine from 'alpinejs';
 import locationPicker from './location-picker.js';
+import installApp from './install-app.js';
 
 window.Alpine = Alpine;
 
 // انتخاب موقعیت تحویل روی نقشه (Leaflet فقط هنگام باز کردن نقشه بار می‌شود)
 Alpine.data('locationPicker', locationPicker);
+
+// «افزودن بازارک به صفحه‌ی موبایل» (اپ وب) و ثبت service worker
+Alpine.data('installApp', installApp);
 
 /*
  | انتخاب سایز/رنگ در صفحه‌ی جنس. هیچ محاسبه‌ی پولی اینجا نیست: قیمت هر نوع از سرور آماده (فرمت‌شده) می‌آید.

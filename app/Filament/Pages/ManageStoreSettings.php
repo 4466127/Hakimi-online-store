@@ -49,6 +49,21 @@ class ManageStoreSettings extends Page
         'pickup_enabled' => 'delivery.pickup_enabled',
         'pickup_note' => 'delivery.pickup_note',
         'max_orders_per_day' => 'orders.max_per_day',
+        'support_hours' => 'store.support_hours',
+        'instagram' => 'social.instagram',
+        'facebook' => 'social.facebook',
+        'telegram' => 'social.telegram',
+        'tiktok' => 'social.tiktok',
+        'youtube' => 'social.youtube',
+    ];
+
+    /** شبکه‌های اجتماعی: خانه‌ی فورم ← مثال آدرس */
+    public const SOCIAL = [
+        'instagram' => 'https://instagram.com/bazarak',
+        'facebook' => 'https://facebook.com/bazarak',
+        'telegram' => 'https://t.me/bazarak',
+        'tiktok' => 'https://tiktok.com/@bazarak',
+        'youtube' => 'https://youtube.com/@bazarak',
     ];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
@@ -160,7 +175,25 @@ class ManageStoreSettings extends Page
                             ->helperText(__('admin.settings.address_help'))
                             ->rows(2)
                             ->maxLength(300),
+                        TextInput::make('support_hours')
+                            ->label(__('admin.settings.support_hours'))
+                            ->placeholder(__('admin.settings.support_hours_placeholder'))
+                            ->helperText(__('admin.settings.support_hours_help'))
+                            ->maxLength(80),
                     ]),
+
+                Section::make(__('admin.settings.section_social'))
+                    ->description(__('admin.settings.section_social_help'))
+                    ->columns(2)
+                    ->schema(collect(self::SOCIAL)->map(fn (string $example, string $field) => TextInput::make($field)
+                        ->label(__('admin.settings.social.'.$field))
+                        ->placeholder($example)
+                        ->helperText(__('admin.optional'))
+                        ->url()
+                        ->rule('starts_with:https://')
+                        ->validationMessages(['starts_with' => __('admin.settings.social_https')])
+                        ->maxLength(200)
+                        ->extraInputAttributes(['dir' => 'ltr']))->values()->all()),
 
                 Section::make(__('admin.settings.section_pickup'))
                     ->description(__('admin.settings.section_pickup_help'))
@@ -233,6 +266,10 @@ class ManageStoreSettings extends Page
         $values['store.is_open'] = (bool) $values['store.is_open'];
         $values['delivery.pickup_enabled'] = (bool) $values['delivery.pickup_enabled'];
         $values['delivery.pickup_note'] = ($note = trim((string) $values['delivery.pickup_note'])) === '' ? null : $note;
+        // خانه‌های متنی اختیاری: خالی = NULL (در سایت دیده نمی‌شود)
+        foreach (['store.support_hours', 'social.instagram', 'social.facebook', 'social.telegram', 'social.tiktok', 'social.youtube'] as $key) {
+            $values[$key] = ($text = trim((string) $values[$key])) === '' ? null : $text;
+        }
         // سقف سفارش روزانه: ارقام فارسی هم قبول است؛ ۰ یعنی بی سقف
         $values['orders.max_per_day'] = max(0, (int) (Num::parse((string) $values['orders.max_per_day']) ?? 0));
 

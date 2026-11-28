@@ -527,10 +527,10 @@ Index: (`status`,`placed_at`)، `customer_id`، `purchaser_phone`، `recipient_p
 `id`، `type` VARCHAR(30) (`categories`/`featured`/`new`/`bestsellers`/`promotion`/`category_products`/`custom_html`)، `title` JSON NULL، `config` JSON (مثلاً `category_id`، تعداد)، `position`، `is_active`، timestamps.
 
 #### `pages` — صفحه‌های ثابت
-`id`، `slug` UNIQUE، `title` JSON، `body` JSON (HTML ساده از ویرایشگر)، `is_active`، `show_in_footer`، `position`، `meta_title` NULL، `meta_description` NULL، timestamps.
+`id`، `slug` UNIQUE، `title` JSON، `body` JSON (HTML ساده از ویرایشگر)، `is_active`، `show_in_footer`، `footer_group` VARCHAR(10) (`about` با بازارک / `service` خدمات مشتریان / `guide` راهنمای خرید؛ `2026_11_28_000100`، ۷ قوس ۱۴۰۵)، `position`، `meta_title` NULL، `meta_description` NULL، timestamps. همان migration سه پیش‌نویس **خاموش** «راهنمای خرید» می‌سازد (`how-to-order`، `delivery`، `payment-methods`) که صاحب پروژه می‌خواند و روشن می‌کند.
 
 #### `settings`
-`key` VARCHAR(100) PK، `value` JSON، `group` VARCHAR(30)، `updated_by` NULL، `updated_at`. کلیدها (نمونه): `store.name`، `store.phone`، `store.whatsapp`، `store.address`، `store.email`، `store.logo`، `store.currency`، `store.tagline`، `store.is_open`، `order.min_total`، `seo.default_title`.
+`key` VARCHAR(100) PK، `value` JSON، `group` VARCHAR(30)، `updated_by` NULL، `updated_at`. کلیدها (نمونه): `store.name`، `store.phone`، `store.whatsapp`، `store.address`، `store.email`، `store.logo`، `store.currency`، `store.tagline`، `store.is_open`، `store.support_hours` (ساعت پاسخگویی در پاورقی)، `social.instagram|facebook|telegram|tiktok|youtube` (فقط https؛ خالی = دیده نمی‌شود)، `order.min_total`، `seo.default_title`.
 
 ### خ) اعلان‌ها
 

@@ -21,6 +21,12 @@
     </a>
 @endif
 
+{{-- «اپ بازارک — افزودن» (۷ قوس ۱۴۰۵): فقط صفحه‌ی اصلی و فقط وقتی پیام کد تخفیف نیست (یکی در یک وقت) --}}
+@if ($onHome && ! $promo)
+    <x-storefront.install-app variant="card"
+        class="fixed start-3 {{ $showSupport && $supportLink ? 'end-19' : 'end-3' }} bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 md:hidden" />
+@endif
+
 @if ($promo)
     <div x-data="dismissible(@js('bz-promo-hint-'.$promo->code))" x-show="open" x-cloak
          class="fixed start-3 {{ $showSupport && $supportLink ? 'end-19' : 'end-3' }} bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 md:hidden">

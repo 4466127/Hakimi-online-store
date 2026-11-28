@@ -125,6 +125,32 @@ class StoreInfo
         return Phone::whatsappLink($this->settings->get('store.whatsapp'), $text);
     }
 
+    /** ساعت پاسخگویی (مثلاً «هر روز ۸ صبح تا ۸ شب»)؛ خالی = نشان داده نمی‌شود. */
+    public function supportHours(): ?string
+    {
+        $hours = trim((string) $this->settings->get('store.support_hours'));
+
+        return $hours === '' ? null : $hours;
+    }
+
+    /**
+     * صفحه‌های شبکه‌های اجتماعی که در پنل نوشته شده (فقط https).
+     *
+     * @return list<array{key: string, url: string}>
+     */
+    public function socialLinks(): array
+    {
+        $links = [];
+        foreach (['instagram', 'facebook', 'telegram', 'tiktok', 'youtube'] as $key) {
+            $url = trim((string) $this->settings->get('social.'.$key));
+            if ($url !== '' && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) !== false) {
+                $links[] = ['key' => $key, 'url' => $url];
+            }
+        }
+
+        return $links;
+    }
+
     public function hasContact(): bool
     {
         return $this->telLink() !== null || $this->whatsappLink() !== null;
@@ -167,7 +193,7 @@ class StoreInfo
                 ->orderBy('position')
                 ->get()
                 ->filter(fn (Page $page): bool => $page->hasBody())
-                ->map(fn (Page $page): array => ['title' => $page->tr('title'), 'slug' => $page->slug])
+                ->map(fn (Page $page): array => ['title' => $page->tr('title'), 'slug' => $page->slug, 'group' => $page->footer_group ?? 'service'])
                 ->values()
                 ->all());
         } catch (Throwable $e) {
@@ -177,6 +203,7 @@ class StoreInfo
         return array_map(fn (array $page): array => [
             'title' => $page['title'],
             'url' => route('page.show', ['slug' => $page['slug']]),
+            'group' => $page['group'] ?? 'service',
         ], $pages);
     }
 }

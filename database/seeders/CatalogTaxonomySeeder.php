@@ -23,6 +23,30 @@ use Illuminate\Support\Facades\DB;
  */
 class CatalogTaxonomySeeder extends Seeder
 {
+    /**
+     * زیردسته‌های برند (خواست صاحب پروژه، ۷ قوس ۱۴۰۵، الگوی دیجی‌کالا): «لپتاپ دل»، «تبلت سامسونگ»، …
+     * روی دیتابیس‌های موجود migration `2026_11_28_000200_add_brand_subcategories` همین را می‌سازد.
+     */
+    public const BRAND_SUBCATEGORIES = [
+        'mobile-phones' => [
+            ['موبایل نوکیا', 'nokia-phones'],
+        ],
+        'laptops' => [
+            ['لپتاپ دل', 'dell-laptops'],
+            ['لپتاپ اچ‌پی', 'hp-laptops'],
+            ['لپتاپ لنوو', 'lenovo-laptops'],
+            ['لپتاپ ایسوس', 'asus-laptops'],
+            ['لپتاپ مایکروسافت (سرفیس)', 'microsoft-laptops'],
+            ['لپتاپ اپل (مک‌بوک)', 'apple-laptops'],
+            ['لپتاپ ایسر', 'acer-laptops'],
+        ],
+        'tablets' => [
+            ['تبلت سامسونگ', 'samsung-tablets'],
+            ['آیپد اپل', 'apple-ipads'],
+            ['تبلت شیائومی و لنوو', 'xiaomi-lenovo-tablets'],
+        ],
+    ];
+
     /** آدرس دسته‌ی بالادست ← [[نام، آدرس]] (زیر همان دسته، بعد از زیردسته‌های موجود) */
     public const SUBCATEGORIES = [
         // ───── موبایل و لوازم
@@ -516,7 +540,18 @@ class CatalogTaxonomySeeder extends Seeder
 
     private function subcategories(): void
     {
-        foreach (self::SUBCATEGORIES as $parentSlug => $items) {
+        self::addSubcategories(self::SUBCATEGORIES);
+        self::addSubcategories(self::BRAND_SUBCATEGORIES);
+    }
+
+    /**
+     * زیردسته‌ها را فقط اگر نیستند می‌سازد (آدرس پاک‌شده در سطل زباله هم «هست» حساب می‌شود).
+     *
+     * @param  array<string, list<array{0: string, 1: string}>>  $list
+     */
+    public static function addSubcategories(array $list): void
+    {
+        foreach ($list as $parentSlug => $items) {
             $parent = Category::query()->where('slug', $parentSlug)->first();
             if ($parent === null) {
                 continue;   // دسته‌ی بالادست را صاحب پروژه پاک یا عوض کرده
