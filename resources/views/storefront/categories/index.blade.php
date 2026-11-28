@@ -56,22 +56,21 @@
                                 @foreach ($root['children'] as $group)
                                     <li class="border-b border-gray-100">
                                         @if (count($group['children']) > 0)
-                                            <details class="group">
+                                            {{-- زیردسته‌ها از اول باز است (۷ قوس ۱۴۰۵؛ مثل دیجی‌کالا: «موبایل سامسونگ»، «لپتاپ دل»… بی لمس دیده شود) --}}
+                                            <details class="group" open>
                                                 <summary class="flex min-h-14 cursor-pointer list-none items-center gap-2 text-sm font-medium text-gray-900 [&::-webkit-details-marker]:hidden">
                                                     <span class="flex-1">{{ $group['name'] }}</span>
                                                     @svg('heroicon-m-chevron-down', 'size-5 text-gray-500 transition-transform group-open:rotate-180')
                                                 </summary>
-                                                <ul class="pb-3">
-                                                    <li>
-                                                        <a href="{{ route('category.show', ['slug' => $group['slug']]) }}"
-                                                           class="flex min-h-10 items-center text-sm font-medium text-sky-700">
-                                                            {{ __('store.categories.show_all', ['name' => $group['name']]) }}
-                                                        </a>
-                                                    </li>
+                                                <a href="{{ route('category.show', ['slug' => $group['slug']]) }}"
+                                                   class="flex min-h-10 items-center text-sm font-medium text-sky-700">
+                                                    {{ __('store.categories.show_all', ['name' => $group['name']]) }}
+                                                </a>
+                                                <ul class="grid grid-cols-2 gap-2 pb-4">
                                                     @foreach ($group['children'] as $item)
                                                         <li>
                                                             <a href="{{ route('category.show', ['slug' => $item['slug']]) }}"
-                                                               class="flex min-h-10 items-center ps-3 text-sm text-gray-600">
+                                                               class="flex min-h-11 items-center rounded-xl border border-gray-200 bg-white px-3 text-xs leading-5 text-gray-700 hover:border-brand-300">
                                                                 {{ $item['name'] }}
                                                             </a>
                                                         </li>
