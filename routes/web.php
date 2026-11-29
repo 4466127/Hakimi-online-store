@@ -10,6 +10,7 @@ use App\Http\Controllers\Storefront\CategoryController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\CustomerAuthController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\NotificationController;
 use App\Http\Controllers\Storefront\OnlinePaymentController;
 use App\Http\Controllers\Storefront\OrderController;
 use App\Http\Controllers\Storefront\PageController;
@@ -114,6 +115,14 @@ Route::middleware('auth:customer')->group(function () {
     Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::get('/account/addresses', [AddressController::class, 'index'])->name('account.addresses');
     Route::delete('/account/addresses/{address}', [AddressController::class, 'destroy'])->whereNumber('address')->name('account.addresses.destroy');
+
+    // پیام‌های درون سایت (۸ قوس ۱۴۰۵): فقط پیام‌های خود همین مشتری
+    Route::get('/account/notifications', [NotificationController::class, 'index'])->name('account.notifications');
+    Route::post('/account/notifications/read-all', [NotificationController::class, 'readAll'])->name('account.notifications.read-all');
+    Route::delete('/account/notifications', [NotificationController::class, 'clear'])->name('account.notifications.clear');
+    Route::get('/account/notifications/{id}/open', [NotificationController::class, 'open'])->whereUuid('id')->name('account.notifications.open');
+    Route::post('/account/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id')->name('account.notifications.read');
+    Route::delete('/account/notifications/{id}', [NotificationController::class, 'destroy'])->whereUuid('id')->name('account.notifications.destroy');
 
     // ثبت‌نام فروشنده (چهار قدم)
     Route::get('/sell/onboarding', [SellerOnboardingController::class, 'index'])->name('seller.onboarding');

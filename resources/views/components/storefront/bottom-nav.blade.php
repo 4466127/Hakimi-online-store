@@ -5,6 +5,8 @@
 --}}
 @php
     $cartCount = Route::has('cart.show') ? app(\App\Services\Cart\CartService::class)->count(request()) : 0;
+    // نقطه‌ی سرخ روی «حساب» وقتی پیام خوانده‌نشده هست (۸ قوس ۱۴۰۵؛ مثل دیجی‌کالا)
+    $hasUnread = (bool) auth('customer')->user()?->unreadNotifications()->exists();
     $items = [
         ['route' => 'home', 'match' => ['home'], 'icon' => 'heroicon-o-home', 'active_icon' => 'heroicon-s-home', 'label' => __('store.nav.home')],
         ['route' => 'categories', 'match' => ['categories', 'category.show'], 'icon' => 'heroicon-o-squares-2x2', 'active_icon' => 'heroicon-s-squares-2x2', 'label' => __('store.nav.categories')],
@@ -28,6 +30,10 @@
                             @if ($item['route'] === 'cart.show' && $cartCount > 0)
                                 <span class="absolute -top-1.5 -end-2 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white ring-2 ring-white" aria-hidden="true">{{ \App\Support\Num::toFa((string) min($cartCount, 99)) }}</span>
                                 <span class="sr-only">{{ __('cart.cart_count', ['count' => \App\Support\Num::toFa((string) $cartCount)]) }}</span>
+                            @endif
+                            @if ($item['route'] === 'account' && $hasUnread)
+                                <span class="absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-red-600 ring-2 ring-white" aria-hidden="true"></span>
+                                <span class="sr-only">{{ __('notifications.unread') }}</span>
                             @endif
                         </span>
                         <span>{{ $item['label'] }}</span>

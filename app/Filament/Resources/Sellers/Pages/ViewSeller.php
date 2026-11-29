@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Sellers\Pages;
 
 use App\Enums\SellerStatus;
+use App\Filament\Resources\Sellers\SellerMessageForm;
 use App\Filament\Resources\Sellers\SellerResource;
 use App\Models\Seller;
 use App\Models\User;
 use App\Services\Commission\CommissionService;
 use App\Services\Commission\SellerLedger;
 use App\Services\Commission\SettlementException;
+use App\Services\Notifications\SellerAnnouncements;
 use App\Services\SellerOnboarding;
 use App\Support\Money;
 use App\Support\Num;
@@ -164,6 +166,22 @@ class ViewSeller extends ViewRecord
                         $action->halt();
                     }
                     Notification::make()->success()->title(__('admin.finance.adjusted'))->send();
+                }),
+
+            // پیام درون سایت به همین فروشنده (زنگوله‌ی حسابش؛ ۸ قوس ۱۴۰۵)
+            Action::make('message')
+                ->label(__('admin.sellers.message'))
+                ->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)
+                ->color('gray')
+                ->visible(fn (Seller $record): bool => $this->canReview($record))
+                ->modalHeading(__('admin.sellers.message'))
+                ->modalDescription(__('admin.sellers.message_help'))
+                ->modalSubmitActionLabel(__('admin.sellers.send'))
+                ->schema(SellerMessageForm::schema())
+                ->action(function (Seller $record, array $data): void {
+                    abort_unless($this->canReview($record), 403);
+                    app(SellerAnnouncements::class)->toSeller($record, (string) $data['title'], (string) $data['body'], $data['url'] ?? null, $this->reviewer());
+                    Notification::make()->success()->title(__('admin.sellers.message_sent'))->send();
                 }),
 
             Action::make('notes')

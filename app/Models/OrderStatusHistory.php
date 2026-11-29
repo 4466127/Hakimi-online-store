@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Events\StatusRecorded;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -26,6 +27,11 @@ class OrderStatusHistory extends Model
     protected $table = 'order_status_history';
 
     protected $guarded = ['id'];
+
+    /** هر ردیف تازه ← پیام درون سایت برای مشتری/فروشنده (بعد از commit؛ SendStatusNotifications) */
+    protected $dispatchesEvents = [
+        'created' => StatusRecorded::class,
+    ];
 
     public function user(): BelongsTo
     {

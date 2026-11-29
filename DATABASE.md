@@ -534,6 +534,9 @@ Index: (`status`,`placed_at`)، `customer_id`، `purchaser_phone`، `recipient_p
 
 ### خ) اعلان‌ها
 
+#### `notifications` ✓ (`2026_11_29_000100`؛ ۸ قوس ۱۴۰۵) — پیام‌های درون سایت
+جدول استاندارد Laravel: `id` UUID، `type`، `notifiable_type` + `notifiable_id` (مشتری؛ بعداً کاربر پنل هم می‌تواند)، `data` TEXT (JSON: `kind` order/payment/seller/announcement، `title`، `body`، `url` فقط مسیر داخلی)، `dedup_key` VARCHAR(120) NULL، `read_at` NULL، timestamps. Index یکتا (`notifiable_type`, `notifiable_id`, `dedup_key`): هر رویداد برای هر گیرنده یک بار. Index (`notifiable_type`, `notifiable_id`, `read_at`) برای شمار خوانده‌نشده‌ها. پیام‌ها بعد از خروج و ورود دوباره می‌ماند.
+
 #### `notifications_log`
 `id`، `channel` VARCHAR(10) (`sms`/`email`/`whatsapp`)، `recipient` VARCHAR(150)، `template` VARCHAR(50)، `message` TEXT، `status` VARCHAR(10) (`queued`/`sent`/`failed`/`logged`)، `provider` VARCHAR(30) NULL، `provider_ref` NULL، `error` NULL، `order_id` FK NULL، `customer_id` FK NULL، `sent_at` NULL، `created_at`.
 

@@ -12,9 +12,11 @@
 @section('content')
     @php
         $supportLink = $store->whatsappLink() ?? $store->telLink();
+        $unreadCount = $customer->unreadNotifications()->count();
         $menu = [
             ['href' => route('account.orders'), 'icon' => 'heroicon-o-shopping-bag', 'label' => __('customer.account.menu.orders')],
             ['href' => route('order.track'), 'icon' => 'heroicon-o-magnifying-glass', 'label' => __('checkout.track.title')],
+            ['href' => route('account.notifications'), 'icon' => 'heroicon-o-bell', 'label' => __('notifications.title'), 'badge' => $unreadCount],
             ['href' => route('account.addresses'), 'icon' => 'heroicon-o-map-pin', 'label' => __('customer.addresses.title')],
             ['href' => '#profile', 'icon' => 'heroicon-o-user-circle', 'label' => __('customer.account.profile')],
             ['href' => '#password', 'icon' => 'heroicon-o-lock-closed', 'label' => __('customer.account.password')],
@@ -58,6 +60,9 @@
                                    class="flex min-h-14 items-center gap-3 px-4 text-gray-800 hover:bg-gray-50">
                                     @svg($item['icon'], 'size-6 shrink-0 text-gray-500')
                                     <span class="flex-1">{{ $item['label'] }}</span>
+                                    @if (($item['badge'] ?? 0) > 0)
+                                        <span class="rounded-full bg-red-600 px-2 text-xs font-bold text-white">{{ \App\Support\Num::toFa((string) $item['badge']) }}</span>
+                                    @endif
                                     @svg('heroicon-m-chevron-left', 'size-5 text-gray-400 ltr:rotate-180')
                                 </a>
                             </li>

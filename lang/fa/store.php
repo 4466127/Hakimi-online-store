@@ -32,6 +32,7 @@ return [
     ],
 
     'header' => [
+        'deliver_to_address' => 'تحویل به :address',
         'search_placeholder' => 'جستجو در :name',
         'search_button' => 'جستجو',
         'soon' => 'به‌زودی',

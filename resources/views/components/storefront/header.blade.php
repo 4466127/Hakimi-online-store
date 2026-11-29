@@ -1,7 +1,9 @@
 {{--
     سربرگ فروشگاه (الگو: دیجی‌کالا):
       ردیف ۱: لوگو، جستجو، حساب و سبد (در موبایل: لوگو، جستجو و تماس در یک خط)
-      ردیف ۲ (کمپیوتر و تبلت): منوی «دسته‌بندی اجناس»، «در بازارک بفروشید!»، ولایت‌های تحویل
+      ردیف ۲ (کمپیوتر و تبلت): منوی «دسته‌بندی اجناس»، «در بازارک بفروشید!»، و سمت چپ «تحویل به …»
+        (آخرین آدرس ذخیره‌شده‌ی مشتری، مثل دیجی‌کالا؛ وگرنه ولایت‌های تحویل)
+      زنگوله‌ی پیام‌ها (۸ قوس ۱۴۰۵) برای مشتری واردشده، با شمار خوانده‌نشده‌ها (کمپیوتر و موبایل)
     بخش‌هایی که هنوز ساخته نشده (جستجو، سبد) خودکار «به‌زودی» نشان داده می‌شود و وقتی
     آدرس‌شان در مرحله‌های بعد ساخته شد، بی تغییر این فایل فعال می‌شود.
 --}}
@@ -13,6 +15,12 @@
     $customer = auth('customer')->user();
     $menu = app(\App\Services\CategoryMenu::class)->menu();
     $cartCount = $hasCart ? app(\App\Services\Cart\CartService::class)->count(request()) : 0;
+    $unread = $customer ? $customer->unreadNotifications()->count() : 0;
+    $lastAddress = $customer
+        ? \App\Models\CustomerAddress::query()->where('customer_id', $customer->id)->with('province')->orderByDesc('last_used_at')->first()
+        : null;
+    $unreadText = \App\Support\Num::toFa((string) min($unread, 9)).($unread > 9 ? '+' : '');
+    $bellLabel = $unread > 0 ? __('notifications.bell_unread', ['count' => \App\Support\Num::toFa((string) $unread)]) : __('notifications.bell');
 @endphp
 
 <header class="sticky top-0 z-40 border-b border-gray-200 bg-white">
@@ -37,6 +45,12 @@
         {{-- حساب و سبد (کمپیوتر) --}}
         <nav class="ms-auto hidden items-center gap-1 md:order-3 md:flex" aria-label="{{ __('store.nav.main') }}">
             @if ($customer)
+                <a href="{{ route('account.notifications') }}" class="btn btn-outline relative border-transparent px-3" aria-label="{{ $bellLabel }}">
+                    @svg('heroicon-o-bell', 'size-6')
+                    @if ($unread > 0)
+                        <span class="absolute -top-0.5 start-1 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white" aria-hidden="true">{{ $unreadText }}</span>
+                    @endif
+                </a>
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                     <button type="button" class="btn btn-outline border-transparent px-3" @click="open = ! open" :aria-expanded="open" aria-haspopup="true">
                         @svg('heroicon-o-user', 'size-6')
@@ -47,6 +61,18 @@
                          class="absolute end-0 top-full z-50 mt-1 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
                         <a href="{{ route('account') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
                             @svg('heroicon-o-user-circle', 'size-5 text-gray-400') {{ __('store.nav.my_account') }}
+                        </a>
+                        <a href="{{ route('account.orders') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
+                            @svg('heroicon-o-shopping-bag', 'size-5 text-gray-400') {{ __('customer.account.menu.orders') }}
+                        </a>
+                        <a href="{{ route('account.notifications') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
+                            @svg('heroicon-o-bell', 'size-5 text-gray-400') <span class="flex-1">{{ __('notifications.title') }}</span>
+                            @if ($unread > 0)
+                                <span class="rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{{ $unreadText }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route('account.addresses') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
+                            @svg('heroicon-o-map-pin', 'size-5 text-gray-400') {{ __('customer.addresses.title') }}
                         </a>
                         <a href="{{ $customer->seller ? route('seller.onboarding') : route('seller.landing') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
                             @svg('heroicon-o-building-storefront', 'size-5 text-gray-400') {{ __('store.nav.seller_panel') }}
@@ -83,8 +109,19 @@
             @endif
         </nav>
 
-        {{-- تماس سریع در موبایل --}}
-        @if ($store->telLink())
+        {{-- زنگوله‌ی پیام‌ها در موبایل (مشتری واردشده) --}}
+        @if ($customer)
+            <a href="{{ route('account.notifications') }}" class="btn btn-outline relative order-last shrink-0 px-3 md:hidden" aria-label="{{ $bellLabel }}">
+                @svg('heroicon-o-bell', 'size-5')
+                @if ($unread > 0)
+                    <span class="absolute -top-1.5 -start-1.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white ring-2 ring-white" aria-hidden="true">{{ $unreadText }}</span>
+                @endif
+            </a>
+        @endif
+
+        {{-- تماس سریع در موبایل (برای مشتری واردشده جایش را زنگوله می‌گیرد تا جستجو تنگ نشود؛
+             تماس در دکمه‌ی شناور پشتیبانی و پاورقی هست) --}}
+        @if ($store->telLink() && ! $customer)
             <a href="{{ $store->telLink() }}" class="btn btn-outline order-last shrink-0 px-3 md:hidden" aria-label="{{ __('store.header.call') }}">
                 @svg('heroicon-o-phone', 'size-5')
             </a>
@@ -118,7 +155,14 @@
             {{ __('seller.nav_link') }}
         </a>
 
-        @if ($deliveryText !== '')
+        {{-- سمت چپ: «تحویل به …» آخرین آدرس مشتری (مثل دیجی‌کالا)؛ با زدن، «آدرس‌های من» --}}
+        @if ($lastAddress)
+            <a href="{{ route('account.addresses') }}" class="ms-auto inline-flex min-h-11 max-w-sm items-center gap-1.5 text-xs text-gray-600 hover:text-brand-700"
+               title="{{ $lastAddress->summary() }}">
+                @svg('heroicon-o-map-pin', 'size-5 shrink-0')
+                <span class="truncate">{{ __('store.header.deliver_to_address', ['address' => $lastAddress->summary()]) }}</span>
+            </a>
+        @elseif ($deliveryText !== '')
             <span class="ms-auto inline-flex items-center gap-1.5 text-xs text-gray-500">
                 @svg('heroicon-o-map-pin', 'size-4')
                 {{ __('store.header.delivery_to', ['provinces' => $deliveryText]) }}
