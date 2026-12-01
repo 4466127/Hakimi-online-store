@@ -39,6 +39,8 @@
             [
                 ['title' => __('checkout.track.title'), 'url' => route('order.track')],
                 ['title' => __('customer.account.menu.orders'), 'url' => route('account.orders')],
+                // علاقه‌مندی‌ها (۱۰ قوس ۱۴۰۵؛ در همین دستگاه)
+                ['title' => __('store.wishlist.link'), 'url' => route('wishlist')],
             ],
             $pages->where('group', 'service')->values()->all(),
         ),

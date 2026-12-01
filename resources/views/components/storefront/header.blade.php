@@ -4,6 +4,7 @@
       ردیف ۲ (کمپیوتر و تبلت): منوی «دسته‌بندی اجناس»، «در بازارک بفروشید!»، و سمت چپ «تحویل به …»
         (آخرین آدرس ذخیره‌شده‌ی مشتری، مثل دیجی‌کالا؛ وگرنه ولایت‌های تحویل)
       زنگوله‌ی پیام‌ها (۸ قوس ۱۴۰۵) برای مشتری واردشده، با شمار خوانده‌نشده‌ها (کمپیوتر و موبایل)
+      جستجوی بزرگ با دکمه و پیشنهاد هنگام نوشتن، و قلب «علاقه‌مندی‌ها» (۱۰ قوس ۱۴۰۵، الگو: علی‌بابا)
     بخش‌هایی که هنوز ساخته نشده (جستجو، سبد) خودکار «به‌زودی» نشان داده می‌شود و وقتی
     آدرس‌شان در مرحله‌های بعد ساخته شد، بی تغییر این فایل فعال می‌شود.
 --}}
@@ -74,6 +75,9 @@
                         <a href="{{ route('account.addresses') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
                             @svg('heroicon-o-map-pin', 'size-5 text-gray-400') {{ __('customer.addresses.title') }}
                         </a>
+                        <a href="{{ route('wishlist') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
+                            @svg('heroicon-o-heart', 'size-5 text-gray-400') {{ __('store.wishlist.link') }}
+                        </a>
                         <a href="{{ $customer->seller ? route('seller.onboarding') : route('seller.landing') }}" class="flex min-h-11 items-center gap-2 px-4 text-sm hover:bg-gray-50">
                             @svg('heroicon-o-building-storefront', 'size-5 text-gray-400') {{ __('store.nav.seller_panel') }}
                         </a>
@@ -91,6 +95,13 @@
                     <span>{{ __('store.nav.login') }}</span>
                 </a>
             @endif
+
+            {{-- علاقه‌مندی‌ها (در همین دستگاه) --}}
+            <a href="{{ route('wishlist') }}" x-data class="btn btn-outline relative border-transparent px-3" aria-label="{{ __('store.wishlist.title') }}" title="{{ __('store.wishlist.title') }}">
+                @svg('heroicon-o-heart', 'size-6')
+                <span x-show="$store.wishlist.count > 0" x-cloak x-text="$fa(Math.min($store.wishlist.count, 99))"
+                      class="absolute -top-0.5 start-1 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white" aria-hidden="true"></span>
+            </a>
 
             <span class="mx-1 h-6 w-px bg-gray-200" aria-hidden="true"></span>
 
@@ -127,19 +138,77 @@
             </a>
         @endif
 
-        {{-- جستجو --}}
+        {{-- جستجو: با دکمه در کمپیوتر (الگو: علی‌بابا) و پیشنهاد هنگام نوشتن (دسته‌ها، اجناس با عکس و قیمت،
+             جستجوهای اخیر همین دستگاه). بی جاوااسکریپت یک فورم ساده‌ی GET است. --}}
         <form action="{{ $hasSearch ? route('search') : '#' }}" method="get" role="search"
-              class="min-w-0 flex-1 md:order-2 md:max-w-xl">
+              class="relative min-w-0 flex-1 md:order-2 md:max-w-2xl"
+              @if ($hasSearch)
+                  x-data="searchSuggest(@js([
+                      'url' => route('search.suggest'),
+                      'searchUrl' => route('search'),
+                      'initial' => is_string(request('q')) ? request('q') : '',
+                      'headings' => ['recent' => __('store.suggest.recent'), 'category' => __('store.suggest.categories'), 'product' => __('store.suggest.products')],
+                      'allText' => __('store.suggest.all', ['q' => '__Q__']),
+                  ]))"
+                  @submit="remember()" @click.outside="close()" @keydown.escape="close()"
+              @endif>
             <label class="relative block">
                 <span class="sr-only">{{ __('store.nav.search') }}</span>
-                <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-gray-400">
+                <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-gray-400 md:start-4">
                     @svg('heroicon-o-magnifying-glass', 'size-5')
                 </span>
-                <input type="search" name="q" value="{{ request('q') }}"
+                <input type="search" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" autocomplete="off" maxlength="100"
                        placeholder="{{ __('store.header.search_placeholder', ['name' => $store->name()]) }}{{ $hasSearch ? '' : ' ('.__('store.header.soon').')' }}"
                        @disabled(! $hasSearch)
-                       class="h-11 w-full rounded-xl border border-transparent bg-gray-100 ps-10 pe-4 text-sm placeholder:text-gray-500 focus:border-brand-600 focus:bg-white disabled:cursor-not-allowed disabled:opacity-80">
+                       @if ($hasSearch)
+                           x-ref="input" x-model="q" role="combobox" aria-autocomplete="list" aria-controls="bz-suggest"
+                           :aria-expanded="open ? 'true' : 'false'" :aria-activedescendant="active >= 0 ? 'bz-suggest-' + active : null"
+                           @input.debounce.250ms="fetch()" @focus="focus()"
+                           @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter="enter($event)"
+                       @endif
+                       class="h-11 w-full rounded-xl border border-transparent bg-gray-100 ps-10 pe-4 text-sm placeholder:text-gray-500 focus:border-brand-600 focus:bg-white disabled:cursor-not-allowed disabled:opacity-80 md:h-12 md:rounded-full md:border-2 md:border-brand-600 md:bg-white md:ps-11 md:pe-32 md:focus:ring-4 md:focus:ring-brand-100">
+                @if ($hasSearch)
+                    <button type="submit" class="absolute inset-y-1 end-1 hidden items-center gap-1.5 rounded-full bg-brand-700 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-800 md:inline-flex">
+                        @svg('heroicon-o-magnifying-glass', 'size-5') {{ __('store.header.search_button') }}
+                    </button>
+                @endif
             </label>
+
+            @if ($hasSearch)
+                {{-- پیشنهادها (متن ساده با x-text) --}}
+                <div x-show="open" x-cloak x-transition.opacity.duration.150ms id="bz-suggest" role="listbox" aria-label="{{ __('store.suggest.label') }}"
+                     :style="top !== null ? 'top: ' + top + 'px' : ''"
+                     :class="top !== null ? 'fixed inset-x-3' : 'absolute inset-x-0 top-full mt-2'"
+                     class="z-50 max-h-[70vh] overflow-y-auto overscroll-contain rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/5">
+                    <template x-for="(item, n) in items" :key="item.kind + '|' + item.url">
+                        <div role="presentation">
+                            <div x-show="n === 0 || items[n - 1].kind !== item.kind" class="flex items-center justify-between px-3 pt-2 pb-1">
+                                <p class="text-xs font-bold text-gray-400" x-text="cfgHeading(item.kind)"></p>
+                                <button type="button" x-show="item.kind === 'recent' && n === 0" @click="clearRecent()" class="text-xs text-gray-400 hover:text-red-700">{{ __('store.suggest.clear_recent') }}</button>
+                            </div>
+                            <a :id="'bz-suggest-' + n" role="option" :aria-selected="active === n ? 'true' : 'false'" :href="item.url"
+                               @click="item.kind === 'recent' && remember(item.label)" @mouseenter="active = n"
+                               :class="active === n ? 'bg-brand-50 text-brand-900' : 'text-gray-800'"
+                               class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-sm">
+                                <span x-show="item.kind === 'recent'" class="shrink-0 text-gray-400">@svg('heroicon-o-clock', 'size-5')</span>
+                                <span x-show="item.kind === 'category'" class="shrink-0 text-brand-600">@svg('heroicon-o-squares-2x2', 'size-5')</span>
+                                <span x-show="item.kind === 'product'" class="relative size-11 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                                    <img x-show="item.image" :src="item.image" alt="" width="44" height="44" loading="lazy" class="size-full object-contain mix-blend-multiply">
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="line-clamp-1" x-text="item.label"></span>
+                                    <span x-show="item.price" class="block text-xs font-bold text-gray-900" x-text="item.price"></span>
+                                </span>
+                            </a>
+                        </div>
+                    </template>
+                    <p x-show="q.trim().length >= 2 && ! loading && items.length === 0" class="px-3 py-3 text-sm text-gray-500">{{ __('store.suggest.empty') }}</p>
+                    <a x-show="all" :href="all" class="mt-1 flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-bold text-brand-700 hover:bg-brand-50"
+                       @click="remember()">
+                        <span x-text="allLabel()"></span> @svg('heroicon-m-chevron-left', 'size-4 ltr:rotate-180')
+                    </a>
+                </div>
+            @endif
         </form>
     </div>
 

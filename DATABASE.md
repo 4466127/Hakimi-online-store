@@ -249,7 +249,7 @@ Index: `parent_id`، (`is_active`, `position`).
 | min_compare_price | DECIMAL(12,2) NULL | قیمت قبلی ارزان‌ترین نوع (نشان تخفیف روی کارت) |
 | total_stock | DECIMAL(12,3) | cache |
 | search_text | TEXT | نرمال‌شده؛ FULLTEXT |
-| views_count, sold_count | INT | |
+| views_count, sold_count | INT | `sold_count` هنوز پر نمی‌شود؛ «پرفروش» و مرتب‌سازی پرفروش‌ترین از `order_items` خوانده می‌شود (`ProductCatalog::soldQtySubquery`، ۱۰ قوس ۱۴۰۵) |
 | meta_title, meta_description | JSON NULL | |
 | published_at | DATETIME NULL | |
 | created_by, updated_by | FK users NULL | |

@@ -29,6 +29,16 @@
 >   - آزمون پورتال ← `{"success":true}`؛ پیام پرداخت ← ۲۰۰ با `outcome`.
 > - سرویس‌ها: `OnlinePaymentService::begin/handle/switchToCash/cancelStale` و `HesabPayGateway::start/verify/lookup`.
 
+### ۱ب. تکه‌های جاوااسکریپت کشف اجناس (۱۰ قوس ۱۴۰۵، الگو: علی‌بابا) — ساخته شد
+همه فقط خواندنی، GET، `throttle:storefront-browse` (۱۲۰ در دقیقه از یک IP)، `noindex` (`SeoController::PRIVATE_PATHS`) و با همان قاعده‌ی دیده شدن لیست‌ها (`ProductCatalog::base`). هیچ تغییری در سبد، سفارش، پرداخت یا موجودی.
+
+| متد و مسیر | کار | خروجی |
+|---|---|---|
+| `GET /quick/{slug}` | «نگاه سریع» | تکه‌ی HTML (بی قالب) با گالری، نوع‌ها، قیمت هر نوع، موجودی و فورم `POST /cart/add`؛ جنس پنهان ← ۴۰۴ |
+| `GET /products/cards?ids=12,5,9&exclude=5` | کارت علاقه‌مندی‌ها/بازدیدهای اخیر | چند `<li>` به ترتیب شناسه‌ها (حداکثر ۲۴)؛ شناسه‌ی ناجور یا جنس پنهان کنار گذاشته می‌شود؛ خالی = هیچ |
+| `GET /search/suggest?q=` | پیشنهاد جستجو | JSON `{products: [{name, url, image, price}], categories: [{name, url}], all}`؛ کمتر از ۲ حرف ← آرایه‌های خالی |
+| `GET /wishlist` | صفحه‌ی علاقه‌مندی‌ها | پوسته‌ی صفحه؛ فهرست در `localStorage` همان دستگاه |
+
 ## ۲. Webhook درگاه
 
 `POST /webhooks/{provider}` (مثلاً `hesabpay`) — **بیرون از CSRF**، فقط HTTPS.

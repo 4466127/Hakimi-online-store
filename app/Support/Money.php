@@ -90,13 +90,39 @@ final class Money
     public static function format(string|int|float|null $amountAfn, ?Currency $currency = null): string
     {
         $currency ??= Currency::defaultCurrency();
+
+        return self::number($amountAfn, $currency).' '.self::symbol($currency);
+    }
+
+    /**
+     * بازه‌ی قیمت برای مشتری: «۱٬۲۰۰ – ۲٬۵۰۰ افغانی» (نام پول یک بار). اگر بیشترین از کمترین بزرگ‌تر نبود،
+     * همان format() کمترین. فقط برای نشان دادن است؛ هیچ محاسبه‌ای ندارد.
+     */
+    public static function formatRange(string|int|float|null $minAfn, string|int|float|null $maxAfn, ?Currency $currency = null): string
+    {
+        $currency ??= Currency::defaultCurrency();
+        if ($maxAfn === null || self::compare($maxAfn, $minAfn) <= 0) {
+            return self::format($minAfn, $currency);
+        }
+
+        return self::number($minAfn, $currency).' – '.self::number($maxAfn, $currency).' '.self::symbol($currency);
+    }
+
+    /** عدد فرمت‌شده (بی نام پول) به پول داده‌شده؛ بی پول = افغانی. */
+    private static function number(string|int|float|null $amountAfn, ?Currency $currency): string
+    {
         if ($currency === null) {
-            return Num::format(self::of($amountAfn), 0).' '.__('store.currency_fallback');
+            return Num::format(self::of($amountAfn), 0);
         }
         $value = $currency->code === 'AFN'
             ? self::of($amountAfn)
             : self::convertFromAfn($amountAfn, $currency->rate_to_afn, (int) $currency->decimals);
 
-        return Num::format($value, (int) $currency->decimals).' '.$currency->symbol;
+        return Num::format($value, (int) $currency->decimals);
+    }
+
+    private static function symbol(?Currency $currency): string
+    {
+        return $currency === null ? (string) __('store.currency_fallback') : (string) $currency->symbol;
     }
 }

@@ -16,6 +16,7 @@ use App\Http\Controllers\Storefront\OrderController;
 use App\Http\Controllers\Storefront\PageController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\SearchController;
+use App\Http\Controllers\Storefront\SearchSuggestController;
 use App\Http\Controllers\Storefront\SellerController;
 use App\Http\Controllers\Storefront\SellerOnboardingController;
 use App\Http\Controllers\Storefront\SeoController;
@@ -61,6 +62,17 @@ Route::get('/p/{slug}', [ProductController::class, 'show'])
     ->where('slug', '[^/]+')
     ->name('product.show');
 Route::get('/search', SearchController::class)->middleware('throttle:storefront-search')->name('search');
+
+// تکه‌های سبک برای جاوااسکریپت (۱۰ قوس ۱۴۰۵، الگو: علی‌بابا): نگاه سریع، کارت‌های علاقه‌مندی/بازدید اخیر،
+// پیشنهاد جستجو. فقط خواندنی؛ همان قاعده‌ی دیده شدن لیست‌ها.
+Route::middleware('throttle:storefront-browse')->group(function () {
+    Route::get('/quick/{slug}', [ProductController::class, 'quick'])->where('slug', '[^/]+')->name('product.quick');
+    Route::get('/products/cards', [ProductController::class, 'cards'])->name('products.cards');
+    Route::get('/search/suggest', SearchSuggestController::class)->name('search.suggest');
+});
+
+// علاقه‌مندی‌ها: در همین دستگاه ذخیره می‌شود (بی حساب و بی جدول تازه)؛ صفحه کارت‌ها را با جاوااسکریپت می‌گیرد
+Route::view('/wishlist', 'storefront.wishlist')->name('wishlist');
 
 // سبد خرید (مهمان هم می‌تواند؛ سبد با کوکی)
 Route::get('/cart', [CartController::class, 'show'])->name('cart.show');

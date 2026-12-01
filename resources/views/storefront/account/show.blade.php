@@ -18,6 +18,7 @@
             ['href' => route('order.track'), 'icon' => 'heroicon-o-magnifying-glass', 'label' => __('checkout.track.title')],
             ['href' => route('account.notifications'), 'icon' => 'heroicon-o-bell', 'label' => __('notifications.title'), 'badge' => $unreadCount],
             ['href' => route('account.addresses'), 'icon' => 'heroicon-o-map-pin', 'label' => __('customer.addresses.title')],
+            ['href' => route('wishlist'), 'icon' => 'heroicon-o-heart', 'label' => __('store.wishlist.link')],
             ['href' => '#profile', 'icon' => 'heroicon-o-user-circle', 'label' => __('customer.account.profile')],
             ['href' => '#password', 'icon' => 'heroicon-o-lock-closed', 'label' => __('customer.account.password')],
             ['href' => $seller ? route('seller.onboarding') : route('seller.landing'), 'icon' => 'heroicon-o-building-storefront', 'label' => __('customer.account.menu.seller')],

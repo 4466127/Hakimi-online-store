@@ -6,8 +6,12 @@
 import Alpine from 'alpinejs';
 import locationPicker from './location-picker.js';
 import installApp from './install-app.js';
+import registerShopUi from './shop-ui.js';
 
 window.Alpine = Alpine;
+
+// کارت جنس، نگاه سریع، گالری، علاقه‌مندی‌ها، بازدیدهای اخیر، پیشنهاد جستجو (۱۰ قوس ۱۴۰۵)
+registerShopUi(Alpine);
 
 // انتخاب موقعیت تحویل روی نقشه (Leaflet فقط هنگام باز کردن نقشه بار می‌شود)
 Alpine.data('locationPicker', locationPicker);

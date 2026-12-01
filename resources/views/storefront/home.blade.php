@@ -3,6 +3,8 @@
     بنرها (مرحله‌ی ۹-۴): حداکثر ۵. به خواست صاحب پروژه (۲ قوس ۱۴۰۵) خودکار و حلقوی عوض می‌شوند
     (فاصله: config('store.home.banner_interval_ms')). وقتی مشتری دست می‌زند، موس رویش است، صفحه پنهان است
     یا در تنظیم دستگاه «حرکت کمتر» را خواسته، نمی‌چرخد. ورق زدن دستی هم کار می‌کند.
+    ۱۰ قوس ۱۴۰۵ (الگو: علی‌بابا، با رنگ و برند بازارک): نوار اعتماد زیر بنر، دو پنل رنگی «پیشنهاد ویژه» و
+    «تخفیف‌های بازارک» (فقط تخفیف واقعی) با چهار جنس در دید، «تازه‌ترین اجناس» در شبکه‌ی پنج‌ستونی، بازدیدهای اخیر.
 --}}
 @extends('storefront.layouts.app')
 
@@ -101,6 +103,21 @@
         </section>
     @endif
 
+    {{-- نوار اعتماد (پیش از این پایین صفحه بود؛ الگو: خط‌های ✓ علی‌بابا) --}}
+    <section class="container-page mt-3 md:mt-4" aria-label="{{ __('store.home.trust_label') }}">
+        <ul class="grid grid-cols-2 gap-2 rounded-2xl bg-white p-2 ring-1 ring-gray-200/80 md:grid-cols-4 md:gap-0 md:divide-x md:divide-x-reverse md:divide-gray-100 md:p-3">
+            @foreach ($trust as $item)
+                <li class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 md:px-4">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">@svg($item['icon'], 'size-5')</span>
+                    <span class="min-w-0">
+                        <span class="block text-xs font-bold text-gray-900 md:text-sm">{{ __('store.trust.'.$item['key'].'.title') }}</span>
+                        <span class="hidden text-xs leading-5 text-gray-500 md:line-clamp-1">{{ __('store.trust.'.$item['key'].'.text', ['provinces' => $deliveryText]) }}</span>
+                    </span>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
     {{-- کد تخفیف سایت (۵ قوس ۱۴۰۵): کاپی و شمارش معکوس --}}
     @if ($promo ?? null)
         @include('storefront.partials.site-promo', ['promo' => $promo])
@@ -108,7 +125,7 @@
 
     {{-- معرفی --}}
     <section class="bg-gradient-to-b from-brand-50 to-gray-50">
-        <div class="container-page py-6 text-center md:py-16">
+        <div class="container-page py-6 text-center md:py-12">
             @unless ($store->isOpen())
                 <span class="inline-block rounded-full bg-accent-100 px-4 py-1 text-sm font-medium text-accent-600">
                     {{ __('store.home.soon_badge') }}
@@ -187,40 +204,61 @@
         @include('storefront.partials.home-video', ['video' => $video])
     @endforeach
 
-    {{-- پیشنهاد ویژه: نوار رنگی با ردیف افقی در موبایل (الگو: «پیشنهاد شگفت‌انگیز» دیجی‌کالا، بی شمارش معکوس) --}}
-    @if ($featured->isNotEmpty())
-        <section class="mt-8 md:mx-auto md:max-w-6xl md:px-4" aria-labelledby="featured-heading">
-            <div class="bg-navy-800 py-4 md:rounded-2xl md:px-4 md:py-5">
-            <div class="flex items-center justify-between gap-3 px-4 md:px-0">
-                <h2 id="featured-heading" class="flex items-center gap-2 text-lg font-bold text-white">
-                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-500 text-white">@svg('heroicon-s-receipt-percent', 'size-5')</span>
-                    {{ __('store.home.featured_heading') }}
-                </h2>
-                <a href="{{ route('search') }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-white">
-                    {{ __('store.home.see_all') }} @svg('heroicon-m-chevron-left', 'size-4 ltr:rotate-180')
-                </a>
-            </div>
-            {{-- ردیف افقی در همه‌ی اندازه‌ها (با انگشت یا اسکرول)؛ هیچ کارتی تنها در ردیف دوم نمی‌ماند --}}
-            <ul class="mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">
-                @foreach ($featured as $product)
-                    <li class="w-40 shrink-0 snap-start md:w-52"><x-storefront.product-card :product="$product" /></li>
-                @endforeach
-            </ul>
-            </div>
+    {{-- پنل‌های رنگی (الگو: «EU local stock / EU Picks» علی‌بابا؛ رنگ‌های بازارک): «پیشنهاد ویژه» و «تخفیف‌ها».
+         هر پنل چهار جنس در دید و بقیه با ورق زدن. اگر یکی نبود، دیگری تمام‌عرض. بی شمارش معکوس. --}}
+    @php
+        $panels = collect([
+            ['key' => 'featured', 'items' => $featured, 'bg' => 'bg-navy-800', 'icon' => 'heroicon-s-receipt-percent',
+             'heading' => __('store.home.featured_heading'), 'points' => __('store.home.featured_points'), 'url' => route('search')],
+            ['key' => 'deals', 'items' => $deals ?? collect(), 'bg' => 'bg-gradient-to-br from-accent-700 to-accent-800', 'icon' => 'heroicon-s-tag',
+             'heading' => __('store.home.deals_heading'), 'points' => __('store.home.deals_points'), 'url' => route('search', ['on_sale' => 1])],
+        ])->filter(fn ($p) => $p['items']->isNotEmpty())->values();
+    @endphp
+    @if ($panels->isNotEmpty())
+        <section class="container-page mt-8 grid gap-4 {{ $panels->count() > 1 ? 'lg:grid-cols-2' : '' }}">
+            @foreach ($panels as $panel)
+                <div role="region" class="{{ $panel['bg'] }} overflow-hidden rounded-2xl p-3 text-white md:p-5" aria-labelledby="{{ $panel['key'] }}-heading">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 id="{{ $panel['key'] }}-heading" class="flex items-center gap-2 text-lg font-bold md:text-xl">
+                                <span class="flex size-9 items-center justify-center rounded-lg bg-white/15">@svg($panel['icon'], 'size-5 text-accent-400')</span>
+                                {{ $panel['heading'] }}
+                            </h2>
+                            <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/90 md:text-sm">
+                                @foreach ((array) $panel['points'] as $point)
+                                    <li class="flex items-center gap-1">@svg('heroicon-s-check-circle', 'size-4 text-white')<span>{{ $point }}</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <a href="{{ $panel['url'] }}" class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20">
+                            {{ __('store.home.see_all') }} @svg('heroicon-m-chevron-left', 'size-4 ltr:rotate-180')
+                        </a>
+                    </div>
+                    <ul class="-mx-3 mt-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:-mx-0 md:px-0 [&::-webkit-scrollbar]:hidden
+                               [&>li]:w-[calc((100%-1rem)/2.6)] [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-[calc((100%-1.5rem)/4)] {{ $panels->count() === 1 ? 'lg:[&>li]:w-[calc((100%-3.5rem)/8)]' : '' }}">
+                        @foreach ($panel['items'] as $product)
+                            <li><x-storefront.product-mini :product="$product" /></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
         </section>
     @endif
 
     {{-- تازه‌ترین اجناس (فقط وقتی جنس فعال هست) --}}
     @foreach ([['items' => $latest, 'heading' => 'store.home.latest_heading']] as $row)
         @if ($row['items']->isNotEmpty())
-            <section class="container-page mt-8">
-                <div class="mb-4 flex items-center justify-between gap-3">
-                    <h2 class="text-lg font-bold text-gray-900">{{ __($row['heading']) }}</h2>
+            <section class="container-page mt-10">
+                {{-- عنوان وسط با دو خط (الگو: «Recommended for your business» علی‌بابا) --}}
+                <div class="mb-4 flex items-center gap-3">
+                    <span class="hidden h-px flex-1 bg-gray-200 md:block" aria-hidden="true"></span>
+                    <h2 class="text-lg font-bold text-gray-900 md:text-xl">{{ __($row['heading']) }}</h2>
+                    <span class="h-px flex-1 bg-gray-200" aria-hidden="true"></span>
                     <a href="{{ route('search') }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700">
-                        {{ __('store.home.see_all') }} @svg('heroicon-m-chevron-left', 'size-4')
+                        {{ __('store.home.see_all') }} @svg('heroicon-m-chevron-left', 'size-4 ltr:rotate-180')
                     </a>
                 </div>
-                <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5">
                     @foreach ($row['items'] as $product)
                         <li><x-storefront.product-card :product="$product" /></li>
                     @endforeach
@@ -228,6 +266,11 @@
             </section>
         @endif
     @endforeach
+
+    {{-- بازدیدهای اخیر شما (در همین دستگاه) --}}
+    <div class="container-page">
+        @include('storefront.partials.recently-viewed')
+    </div>
 
     {{-- در بازارک بفروشید --}}
     <section class="container-page mt-8">
@@ -273,19 +316,4 @@
         </section>
     @endif
 
-    {{-- چرا از ما بخرید --}}
-    <section class="container-page mt-8">
-        <h2 class="mb-4 text-lg font-bold text-gray-900">{{ __('store.trust.heading') }}</h2>
-        <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
-            @foreach ($trust as $item)
-                <li class="card p-4">
-                    @svg($item['icon'], 'size-7 text-brand-600')
-                    <h3 class="mt-2 text-sm font-bold text-gray-900">{{ __('store.trust.'.$item['key'].'.title') }}</h3>
-                    <p class="mt-1 text-xs leading-6 text-gray-500">
-                        {{ __('store.trust.'.$item['key'].'.text', ['provinces' => $deliveryText]) }}
-                    </p>
-                </li>
-            @endforeach
-        </ul>
-    </section>
 @endsection

@@ -19,6 +19,8 @@ class SeoController extends Controller
     public const PRIVATE_PATHS = [
         '/admin', '/livewire', '/cart', '/checkout', '/account', '/order/', '/payment/', '/webhooks/', '/track',
         '/login', '/register', '/logout', '/sell/onboarding', '/search',
+        // تکه‌های جاوااسکریپت و علاقه‌مندی‌های دستگاه (۱۰ قوس ۱۴۰۵): صفحه‌ی تازه برای گوگل نیستند
+        '/quick/', '/products/cards', '/wishlist',
     ];
 
     public function sitemap(Sitemap $sitemap): Response

@@ -37,6 +37,18 @@ return [
         'banner_interval_ms' => (int) env('BANNER_INTERVAL_MS', 1500),
     ],
 
+    /*
+     | کارت جنس (الگو: علی‌بابا، ۱۰ قوس ۱۴۰۵). همه از داده‌ی واقعی؛ این‌جا فقط مرزها:
+     |  new_days             نشان «تازه» تا چند روز بعد از انتشار جنس (۰ = خاموش)
+     |  bestseller_min_sold  نشان «پرفروش» از چند عدد فروش واقعی (سفارش تأییدشده تا تحویل‌شده، منهای لغو و برگشت)
+     |  show_sold_min        «… فروش» زیر قیمت از چند عدد به بالا (عدد کم را نشان نمی‌دهیم)
+     */
+    'catalog' => [
+        'new_days' => (int) env('CATALOG_NEW_DAYS', 14),
+        'bestseller_min_sold' => (int) env('CATALOG_BESTSELLER_MIN_SOLD', 10),
+        'show_sold_min' => (int) env('CATALOG_SHOW_SOLD_MIN', 3),
+    ],
+
     // زمان‌ها در دیتابیس UTC ذخیره می‌شود و به وقت کابل نشان داده می‌شود.
     'timezone' => env('STORE_TIMEZONE', 'Asia/Kabul'),
 

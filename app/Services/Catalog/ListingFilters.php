@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
  * فیلتر و مرتب‌سازی صفحه‌ی دسته و جستجو، از آدرس (query string) خوانده و پاک‌سازی می‌شود.
  * هر مقدار ناجور (متن در جای عدد، مرتب‌سازی ناشناس…) بی‌اثر می‌شود، نه خطا.
  *
- *   ?q=بوت&brand[]=3&min=1000&max=5000&in_stock=1&f[5][]=12&sort=cheap
+ *   ?q=بوت&brand[]=3&min=1000&max=5000&in_stock=1&on_sale=1&f[5][]=12&sort=cheap
  */
 final readonly class ListingFilters
 {
@@ -37,6 +37,8 @@ final readonly class ListingFilters
         public bool $inStock = false,
         public array $options = [],
         public string $sort = 'new',
+        /** فقط اجناسی که قیمت قبلی (تخفیف واقعی) دارند. */
+        public bool $onSale = false,
     ) {}
 
     public static function fromRequest(Request $request, string $defaultSort = 'new'): self
@@ -73,6 +75,7 @@ final readonly class ListingFilters
             inStock: $request->boolean('in_stock'),
             options: array_slice($options, 0, 10, true),
             sort: $sort,
+            onSale: $request->boolean('on_sale'),
         );
     }
 
@@ -82,6 +85,7 @@ final readonly class ListingFilters
         return ($this->brandIds === [] ? 0 : 1)
             + ($this->minPrice !== null || $this->maxPrice !== null ? 1 : 0)
             + ($this->inStock ? 1 : 0)
+            + ($this->onSale ? 1 : 0)
             + count($this->options);
     }
 

@@ -30,6 +30,7 @@ class ProductPage
      *   picker: array<string, mixed>,
      *   current: array<string, mixed>|null,
      *   images: list<array{url: string, thumb: string, srcset: string, avif: string, alt: string, width: int, height: int}>,
+     *   range: string|null,
      *   jsonLd: array<string, mixed>
      * }
      */
@@ -43,6 +44,9 @@ class ProductPage
 
         $groups = $this->groups($variants);
         $attributeIds = array_column($groups, 'id');
+
+        // بازه‌ی قیمت نوع‌های قابل خرید (فقط وقتی قیمت‌ها فرق دارد): «۱٬۲۰۰ – ۲٬۵۰۰ افغانی»
+        $range = $this->pricing->fromVariants($variants);
 
         return [
             'variants' => $rows,
@@ -58,6 +62,7 @@ class ProductPage
                 'url' => $product->url(),
             ],
             'images' => $this->images($product),
+            'range' => $range !== null && $range->isRange ? Money::formatRange($range->price, $range->maxPrice) : null,
             'jsonLd' => $this->jsonLd($product, $variants),
         ];
     }

@@ -15,13 +15,17 @@ use Illuminate\Contracts\View\View;
 
 /**
  * صفحه‌ی اصلی فروشگاه.
- * بنرها، کد تخفیف سایت، معرفی، دسته‌ها، ویدیوها، «پیشنهاد ویژه» و «تازه‌ترین‌ها».
+ * بنرها، نوار اعتماد، کد تخفیف سایت، معرفی، دسته‌ها، پنل‌های «پیشنهاد ویژه» و «تخفیف‌ها»، ویدیوها،
+ * «تازه‌ترین‌ها» و بازدیدهای اخیر (۱۰ قوس ۱۴۰۵، الگو: علی‌بابا).
  */
 class HomeController extends Controller
 {
     public function __invoke(StoreInfo $store, CategoryMenu $menu, ProductCatalog $catalog): View
     {
         $featured = $catalog->home(true);
+        // پنل «تخفیف‌های بازارک» (۱۰ قوس ۱۴۰۵، الگو: پنل‌های رنگی علی‌بابا): فقط تخفیف واقعی، بی تکرار «ویژه»
+        $deals = $catalog->onSale(8, $featured->pluck('id')->all());
+        $shown = $featured->pluck('id')->merge($deals->pluck('id'));
 
         return view('storefront.home', [
             'store' => $store,
@@ -32,8 +36,9 @@ class HomeController extends Controller
             'promo' => DiscountCode::sitePromo(),
             'videos' => HomeVideo::query()->forHome()->get(),
             'featured' => $featured,
-            // تازه‌ها: همانی که در «ویژه» آمده تکرار نشود
-            'latest' => $catalog->home(false, 8 + $featured->count())->reject(fn ($p) => $featured->contains('id', $p->id))->take(8)->values(),
+            'deals' => $deals,
+            // تازه‌ها: همانی که در «ویژه» یا «تخفیف‌ها» آمده تکرار نشود (۱۰ تا: دو ردیف پنج‌تایی در کمپیوتر)
+            'latest' => $catalog->home(false, 10 + $shown->count())->reject(fn ($p) => $shown->contains($p->id))->take(10)->values(),
         ]);
     }
 }

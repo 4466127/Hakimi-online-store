@@ -63,6 +63,9 @@ class AppServiceProvider extends ServiceProvider
         // جستجو: ۶۰ بار در دقیقه از یک IP (جلوی فشار آوردن به دیتابیس)
         RateLimiter::for('storefront-search', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
+        // پیشنهاد جستجو هنگام نوشتن، نگاه سریع و کارت‌های علاقه‌مندی: پرتکرارتر ولی سبک (۱۰ قوس ۱۴۰۵)
+        RateLimiter::for('storefront-browse', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
         // سبد: ۶۰ تغییر در دقیقه از یک IP
         RateLimiter::for('storefront-cart', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 

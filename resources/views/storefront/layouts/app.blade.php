@@ -63,6 +63,9 @@
     <x-storefront.footer :store="$store" />
     <x-storefront.mobile-extras />
     <x-storefront.bottom-nav />
+    {{-- «نگاه سریع» و پیام کوتاه (۱۰ قوس ۱۴۰۵) --}}
+    <x-storefront.quick-view />
+    <x-storefront.toast />
 
     @stack('scripts')
 </body>
